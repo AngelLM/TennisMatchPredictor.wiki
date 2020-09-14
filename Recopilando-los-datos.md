@@ -1,7 +1,7 @@
 # Recopilando los datos
 1. [Introducción](#introduccion)
 2. [¿Qué datos me gustaría obtener?](#qué-datos-me-gustaría-obtener)
-3. Primer intento: Web-Scrapping a lo bestia
+3. [Primer intento: Web-Scrapping a lo bestia](#primer-intento-web-scrapping-a-lo-bestia)
 
 
 ## Introducción
