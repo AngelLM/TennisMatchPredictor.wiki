@@ -1,8 +1,8 @@
 # Recopilando los datos
 1. [Introducción](#introduccion)
 2. [¿Qué datos me gustaría obtener?](#qué-datos-me-gustaría-obtener)
-3. [Primer intento: Web-Scrapping a lo bestia](#primer-intento-web-scrapping-a-lo-bestia)
-
+3. [Primer intento: Web Scrapping a lo bestia](#primer-intento-web-scrapping-a-lo-bestia)
+4. [Segundo intento: Web Scrapping menos bestia](#segundo-intento-web-scrapping-menos-bestia)
 
 ## Introducción
 Para generar un modelo de aprendizaje automático, lo primordial es tener una base de datos con la que entrenarlo. Sin esta base de datos no puedo empezar a trabajar, por lo que el primer paso será obtenerla.
@@ -135,12 +135,12 @@ Funcionar, funciona. Pero existen varios problemas:
 Sean 10000 o 45000 jugadores, el tiempo de adquisición sigue siendo muy alto, por lo que esta manera de minar datos no me sirve.
 
 
-## Segundo intento: Web-Scrapping menos bestia.
+## Segundo intento: Web Scrapping menos bestia.
 Una vez hemos visto que recopilar los datos que necesitamos llevaría demasiado tiempo (aunque podríamos hacerlo), vamos a intentar hacerlo de otro modo más rápido.
 
 Como comenté en la introducción, esta página web nos da la posibilidad de descargar los resultados de los partidos de cada jugador en formato CSV.
 
-Para ello he programado otro script, que al igual que el anterior, itera la variable “id” para recorrer todas las páginas de los jugadores y descargar el fichero CSV. La particularidad de este script, es que ejecuta un código en JavaScript para descargar el fichero. Este código, que ahora veremos, es una modificación del código que se ejecuta en la página web cuando pulsas el botón de descarga del CSV.
+Para ello [he programado otro script](https://github.com/AngelLM/TennisMatchPredictor/blob/master/WebScrapping/getCSV.py), que al igual que el anterior, itera la variable “id” para recorrer todas las páginas de los jugadores y descargar el fichero CSV. La particularidad de este script, es que ejecuta un código en JavaScript para descargar el fichero. Este código, que ahora veremos, es una modificación del código que se ejecuta en la página web cuando pulsas el botón de descarga del CSV.
 
 Este es el funcionamiento:
 1. Creo una instancia del webdriver, que nos servirá para navegar de manera automática. Además, establezclo la carpeta de las descargas y lo configuro para que cuando descargue un archivo, no pida confirmación.
