@@ -133,3 +133,59 @@ Funcionar, funciona. Pero existen varios problemas:
 * El otro es que pensé que el valor más alto para el “id” de un jugador era 11094, pero más tarde descubrí que el id 45000 también existía. Si añadimos 30000 jugadores más a la lista, nos pondríamos cerca de los 35 días solo en la adquisición de datos. Aunque esto no es del todo cierto, ya que he visto que muchos de los id del 11094 al 45000 no están asociados a jugadores o bien no se tienen los registros de sus partidos.
 
 Sean 10000 o 45000 jugadores, el tiempo de adquisición sigue siendo muy alto, por lo que esta manera de minar datos no me sirve.
+
+
+## Segundo intento: Web-Scrapping menos bestia.
+Una vez hemos visto que recopilar los datos que necesitamos llevaría demasiado tiempo (aunque podríamos hacerlo), vamos a intentar hacerlo de otro modo más rápido.
+
+Como comenté en la introducción, esta página web nos da la posibilidad de descargar los resultados de los partidos de cada jugador en formato CSV.
+
+Para ello he programado otro script, que al igual que el anterior, itera la variable “id” para recorrer todas las páginas de los jugadores y descargar el fichero CSV. La particularidad de este script, es que ejecuta un código en JavaScript para descargar el fichero. Este código, que ahora veremos, es una modificación del código que se ejecuta en la página web cuando pulsas el botón de descarga del CSV.
+
+Este es el funcionamiento:
+1. Creo una instancia del webdriver, que nos servirá para navegar de manera automática. Además, establezclo la carpeta de las descargas y lo configuro para que cuando descargue un archivo, no pida confirmación.
+```python
+profile = webdriver.FirefoxProfile()
+profile.set_preference('permissions.default.image', 2)
+profile.set_preference("browser.download.folderList",2)
+profile.set_preference("browser.download.manager.showWhenStarting",False)
+profile.set_preference("browser.download.dir","C:\\Users\\PC\\repos\\TennisMatchPredictor\\WebScrapping\\CSV")
+profile.set_preference("browser.helperApps.neverAsk.saveToDisk","text/plain, application/octet-stream, application/binary, text/csv, application/csv, application/excel, text/comma-separated-values, text/xml, application/xml")
+driver = webdriver.Firefox(profile)
+```
+2. Creo un bucle for para recorrer una variable "id":
+```python
+for id in range(1,11094):
+```
+3. Para cada "id" visito la página del jugador correspondiente e interacciono con la página para ir a la pestaña "Matches" y visualizar todos los partidos en una sola página.
+```python
+    url = "https://www.ultimatetennisstatistics.com/playerProfile?playerId=" + str(id)
+    driver.get(url)
+    driver.find_element_by_id("matchesPill").click()
+    EC.presence_of_element_located((By.CLASS_NAME, "infos"))
+    EC.text_to_be_present_in_element((By.CLASS_NAME, "infos"), "Showing")
+    playerMatches = driver.find_element_by_class_name("infos").get_attribute("innerText").split()[5]
+    if playerMatches == "0":
+      continue
+    driver.find_elements_by_class_name("dropdown-toggle")[12].click()
+    driver.find_elements_by_class_name("dropdown-item-button")[3].click()
+```
+4. Una vez se muestran todos los resultados de los partidos, lanzo el javascript que descargará el CSV y lo guardará con el nombre del jugador.
+```python
+    playerName = driver.find_element_by_tag_name("h3").get_attribute("innerText")[:-1]              # added [:-1] to remove the extra space at the end of the player's name
+    driver.execute_script("downloadCsv(\"matchesTable\", \"" + playerName + ".csv\", [\"^id$\",\"tournamentEventId\",\"winner_id\",\"loser_id\",\"country_code\",\"hasStats\"])")
+```
+El javascript anterior es una modificación del que podréis encontrar en el atributo "onclick" del botón de descarga en la página:
+```html
+<button type="button" class="btn btn-default" onclick="downloadCsv(";matchesTable";, ";PlayerMatches.csv";, ["^id$","tournamentEventId","winner_id","loser_id","country_code","hasStats"])" title="Download CSV"><i class="fa fa-file-excel-o"></i></button>
+```
+
+
+**¿El resultado?** Una adquisición de datos mucho más rápida, a una velocidad media de 1 fichero CSV cada 3 segundos. A esa velocidad, descargar los CSV de 10000 jugadores se podía hacer en tan solo 8.3h. En comparación con los 11 días y medio del primer intento es un buen progreso.
+
+**¿El problema?** Tras 1000 y pico CSVs descargados me banearon la IP. Como es lógico no puedes esperar ir a una página web, hacer muchas peticiones y que todo vaya bien. Lo normal en estos casos es que el servidor detecte que andas haciendo algo que consume mucho y decida cortarte el acceso durante un rato para que no bloquees el servicio. Al rato pude volver a entrar en la página y corroborar que, en efecto no había sido imaginaciones mias y terminé baneado otra vez.
+
+¿Qué se puede hacer al respecto? Se podrían utilizar proxies para ir rotando la IP y que no puedan banearte, pero no me parece lo más ético. Yo no he venido a fastidiar a nadie su página web y si el sistema considera que estoy abusando, será por algo. Podría limitar el número de peticiones al servidor, para evitar que me eche por pesado, algo así como pedirle 300 CSV a la hora en lugar de 1200. Sería más rápido que el intento anterior, pero aumentaría bastante el tiempo de adquisición. 
+
+Así que creo que hay que buscar otro método.
+
