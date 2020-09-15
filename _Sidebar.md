@@ -4,7 +4,7 @@
 * [¿Por qué predecir resultados de partidos de tenis?](https://github.com/AngelLM/TennisMatchPredictor/wiki/%C2%BFPor-qu%C3%A9-predecir-resultados-de-partidos-de-tenis%3F)
 
 ### Paso a paso
-* Recopilando los datos
+* [Recopilando los datos](https://github.com/AngelLM/TennisMatchPredictor/wiki/Recopilando-los-datos)
 * Analizando los datos
 * Escogiendo el algoritmo de aprendizaje
 * Entrenando el modelo
