@@ -3,6 +3,7 @@
 2. [¿Qué datos me gustaría obtener?](#qué-datos-me-gustaría-obtener)
 3. [Primer intento: Web Scrapping a lo bestia](#primer-intento-web-scrapping-a-lo-bestia)
 4. [Segundo intento: Web Scrapping menos bestia](#segundo-intento-web-scrapping-menos-bestia)
+5. [Tercer intento: Un golpe de suerte](#tercer-intento-un-golpe-de-suerte)
 
 ## Introducción
 Para generar un modelo de aprendizaje automático, lo primordial es tener una base de datos con la que entrenarlo. Sin esta base de datos no puedo empezar a trabajar, por lo que el primer paso será obtenerla.
@@ -190,7 +191,7 @@ El javascript anterior es una modificación del que podréis encontrar en el atr
 Así que creo que hay que buscar otro método.
 
 
-# Tercer intento: Siendo un poco sensatos
+# Tercer intento: Un golpe de suerte
 
 Ha quedado demostrado con Web Scrapping podríamos llegar a obtener los datos, pero requeriría una cantidad de tiempo considerable. Entonces, vamos a ver si damos con otra solución más ágil de conseguir los datos.
 
