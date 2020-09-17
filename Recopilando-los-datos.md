@@ -189,3 +189,83 @@ El javascript anterior es una modificación del que podréis encontrar en el atr
 
 Así que creo que hay que buscar otro método.
 
+
+# Tercer intento: Siendo un poco sensatos
+
+Ha quedado demostrado con Web Scrapping podríamos llegar a obtener los datos, pero requeriría una cantidad de tiempo considerable. Entonces, vamos a ver si damos con otra solución más ágil de conseguir los datos.
+
+Lo primero que se me ocurrió fue buscar bases de datos ya hechas sobre partidos de tenis en [Kaggle](https://www.kaggle.com/). Kaggle es una comunidad centrada en Data Science, que ofrece cursos y recursos sobre programación, machine learning, etc. Además, en esta comunidad los usuarios comparten bases de datos creadas por ellos de manera gratuita, vamos, ¡un lujo!
+
+Encontré algunas bases de datos interesantes, como [esta](https://www.kaggle.com/gmadevs/atp-matches-dataset) o [esta otra](https://www.kaggle.com/akspikey/atp-world-tour-tennis) pero no terminaron de convencerme por no estar muy actualizadas.
+
+Fue entonces, cuando se terminó el último baneo temporal de IP y pude volver a entrar en la web de Ultimate Tennis Statistics, cuando lo ví: el icono de github en el cabecero de la página. Entré y descubrí que la web es la interfaz gráfica de un proyecto llamado [Tennis Crystal Ball](https://github.com/mcekovic/tennis-crystal-ball) creado por [mcekovic](https://github.com/mcekovic). Lo interesante es que en el Readme hace referencia a un repositorio llamado [tennis_atp](https://github.com/JeffSackmann/tennis_atp) del usuario [JeffSackmann](https://github.com/JeffSackmann), el cual contiene bases de datos anuales con todos los resultados de los partidos de ATP desde 1968 hasta 2020.
+Así que, sin creerme aún la suerte que he tenido, me he clonado este repositorio en mi ordenador y he programado [este script](https://github.com/AngelLM/TennisMatchPredictor/blob/master/Database/mergeExistingDatabase.py) en pyhton para extraer de todos los CSV del repositorio los siguientes datos:
+
+* Fecha del partido
+* Nombre del ganador
+* Ranking del ganador
+* Puntos del ganador
+* Edad del ganador
+* Mano del ganador
+* Nombre del perdedor
+* Ranking del perdedor
+* Puntos del perdedor
+* Edad del perdedor
+* Mano del perdedor
+* Superficie de juego
+
+Los otros parámetros que quería incluir (rachas de victorias/derrotas y ratios de victoria en cada superficie) tendrán que ser calculados utilizando esos datos.
+
+El funcionamiento del script es el siguiente:
+
+0. Para ejecutar este script, es necesario pasarle los argumentos:
+* **filePath**: Ruta del primer archivo CSV sin el número y sin la extensión del archivo.
+* **firstFileNumber**: Primer número de los archivos CSV.
+* **lastFileNumber**: Último número de los archivos CSV.
+
+Como ejemplo y para el caso concreto de los CSV clonados en mi PC, el comando para ejecutar el script sería el siguiente:
+```bash
+python mergeExistingDatabase.py C:\Users\PC\repos\tennis_atp\atp_matches_ 1968 2020
+```
+
+
+
+1. Se recogen los argumentos que le pasaremos al script por consola y se almacenan en las variables filePath, firstFileNumber y lastFileNumber.
+```python
+arguments = sys.argv
+filePath = arguments[1]
+firstFileNumber = int(arguments[2])
+lastFileNumber = int(arguments[3])
+```
+2. Creamos un archivo CSV que será la base de datos que crearemos a partir de los otros CSV. Lo llamaremos output.
+```python
+with open('output.csv', mode='w') as output_file:
+```
+3. Configuramos los parámetros de escritura y escribimos las cabeceras.
+```python
+output_file = csv.writer(output_file, delimiter=',', quotechar='"', quoting=csv.QUOTE_MINIMAL)
+    output_file.writerow(['match_date','winner_name', 'winner_rank', 'winner_points', 'winner_age', 'winner_hand', 'loser_name', 'loser_rank', 'loser_points', 'loser_age', 'loser_hand', 'surface'])
+```
+4. Creamos un bucle que iterará la variable i desde el valor firstFileNumber hasta el lastFileNumber (incluido).
+```python
+    for i in range(firstFileNumber, lastFileNumber+1):
+```
+5. Para cada valor de i, construiremos la ruta completa del CSV, lo abriremos y configuraremos los parámetros de lectura. 
+```python
+filename = filePath + str(i) + ".csv"
+        with open(filename) as input_file:
+            csv_reader = csv.reader(input_file, delimiter=',')
+```
+6. Para cada fila del CSV (saltando la primera), escribiremos en nuestro fichero output los valores que nos interesan.
+```python
+firstRow = True
+            for row in csv_reader:
+                if firstRow:
+                    firstRow=False
+                    continue
+                output_file.writerow([row[5], row[10], row[45], row[46], row[14], row[11], row[18], row[47], row[48], row[22], row[19], row[2]])
+```
+
+Haciéndolo de esta forma, he conseguido obtener los datos que quería en un tiempo muy muy reducido. Soy consciente de que no siempre se tiene la suerte de contar con una base de datos tan completa, pero por eso he querido dejar documentado cómo se haría en ese caso.
+
+Ahora que ya hemos recopilado los datos, toca analizarlos y adecuarlos al sistema de aprendizaje que después implementaremos.
