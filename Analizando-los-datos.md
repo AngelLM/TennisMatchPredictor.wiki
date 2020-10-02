@@ -1,6 +1,7 @@
 # Analizando los datos
 
 1. [Formateando y calculando nuevos parámetros](#formateando-y-calculando-nuevos-par%C3%A1metros)
+2. [Adaptando y filtrando la base de datos](#adaptando-y-filtrando-la-base-de-datos)
 
 ## Formateando y calculando nuevos parámetros
 En el paso de [Recopilación de datos](https://github.com/AngelLM/TennisMatchPredictor/wiki/Recopilando-los-datos) conseguimos obtener una base de datos de más de 175000 partidos con las siguientes cabeceras:
@@ -150,3 +151,117 @@ De esta forma, he conseguido obtener una base de datos con el formato y los par�
 |20200306|Benjamin Lock|Hazem Naw|0|0|0|1|430|79|26.9952|1|0|2|0|0|0|0|0.7778|||20.167|1|0|1|0|0|0|0|1.0|1|
 
 
+## Adaptando y filtrando la base de datos
+Algunos de los datos recogidos en la base de datos anterior, pueden no resultar muy útiles a la hora de entrenar un algoritmo de aprendizaje. Por ejemplo, la fecha y los nombres de los jugadores han sido útiles para calcular las rachas de victoria y los ratios de victoria en cada superficie de juego, pero no serán de mucha utilidad de cara a entrenar al algoritmo.
+Además, existen partidos para los cuales no se tienen todas las estadísticas. Por ejemplo, de los dos últimos partidos faltan los datos correspondientes a los Puntos y el Ranking del jugador B. Como disponemos de un set de datos bastante grande, lo filtraremos para quedarnos con aquellos partidos de los que tengamos todas las estadísticas.
+Por último, como las bases de datos en las que nos hemos basado ordenan los datos según el jugador que haya ganado (el jugador A siempre es el ganador), deberíamos "barajar" los roles de Jugador A y Jugador B, para que no sea siempre el jugador que aparece en primer lugar el ganador del partido.
+
+Para adaptar la base de datos del apartado anterior y obtener una lista para ser utilizada para entrenar un algoritmo de aprendizaje, he programado [este script](https://github.com/AngelLM/TennisMatchPredictor/blob/master/Database/adaptDatabase.py).
+Así por encima, su funcionamiento es el siguiente:
+
+1. Creamos una función para detectar si algún elemento de una lista está vacío. Lo utilizaremos más adelante para filtrar aquellos partidos de los cuales no tenemos toda la información sobre los jugadores.
+```python
+def emptyItemInList(list):
+    for item in list:
+        if item == "":
+            return True
+    return False
+```
+
+2. Abrimos la base de datos [creada anteriormente](https://github.com/AngelLM/TennisMatchPredictor/wiki/Analizando-los-datos#formateando-y-calculando-nuevos-par%C3%A1metros), leemos las líneas correspondientes a los datos de cada partido y creamos dos listas vacías donde guardaremos las líneas de las nuevas bases de datos. La lista _newrows_parameters_ almacenará los datos de los partidos y la lista _newrows_results_ almacenará únicamente los resultados de éstos.
+```python
+with open("mydatabase.csv",'rt') as input_file:
+    reader = csv.reader(input_file)
+    headers = next(reader, None)
+
+    newrows_parameters=[]
+    newrows_results=[]
+```
+
+3. Recorremos las líneas de la base de datos utilizando un bucle for. Comprobamos si tenemos toda la información sobre los jugadores. De ser así, generamos un número de manera aleatoria con la función _random.random()_ y si su valor es mayor de 0.5, guardamos en la lista los datos de tal forma que sea el jugador que aparece en primer lugar quien gane el partido. Si es menor o igual a 0.5, los guardamos alterando el orden de los datos de tal forma que sea el segundo jugador quien gane el partido. En este paso, nos ahorramos copiar la fecha del partido y los nombres de los jugadores.
+```python
+for row in reader:
+        if not emptyItemInList(row):
+            if random.random()>0.5:
+                newrows_parameters.append([row[3],              # Match Surface: Grass      3
+                                        row[4],                 # Match Surface: Clay       4
+                                        row[5],                 # Match Surface: Carpet     5
+                                        row[6],                 # Match Surface: Hard       6
+                                        row[7],                 # Player A Rank             7
+                                        row[8],                 # Player A Points           8
+                                        row[9],                 # Player A Age              9
+                                        row[10],                # Player A Right-Handed     10
+                                        row[11],                # Player A Left-Handed      11
+                                        row[12],                # Player A Win Streak       12
+                                        row[13],                # Player A Lose Streak      13
+                                        row[14],                # Player A Grass Win Ratio  14
+                                        row[15],                # Player A Clay Win Ratio   15
+                                        row[16],                # Player A Carpet Win Ratio 16
+                                        row[17],                # Player A Hard Win Ratio   17
+                                        row[18],                # Player B Rank             18
+                                        row[19],                # Player B Points           19
+                                        row[20],                # Player B Age              20
+                                        row[21],                # Player B Right-Handed     21
+                                        row[22],                # Player B Left-Handed      22
+                                        row[23],                # Player B Win Streak       23
+                                        row[24],                # Player B Lose Streak      24
+                                        row[25],                # Player B Grass Win Ratio  25
+                                        row[26],                # Player B Clay Win Ratio   26
+                                        row[27],                # Player B Carpet Win Ratio 27
+                                        row[28]                # Player B Hard Win Ratio   28
+                                        ])
+                newrows_results.append("1")
+            else:
+                newrows_parameters.append([row[3],              # Match Surface: Grass      3
+                                        row[4],                 # Match Surface: Clay       4
+                                        row[5],                 # Match Surface: Carpet     5
+                                        row[6],                 # Match Surface: Hard       6
+                                        row[18],                # Player B Rank             18
+                                        row[19],                # Player B Points           19
+                                        row[20],                # Player B Age              20
+                                        row[21],                # Player B Right-Handed     21
+                                        row[22],                # Player B Left-Handed      22
+                                        row[23],                # Player B Win Streak       23
+                                        row[24],                # Player B Lose Streak      24
+                                        row[25],                # Player B Grass Win Ratio  25
+                                        row[26],                # Player B Clay Win Ratio   26
+                                        row[27],                # Player B Carpet Win Ratio 27
+                                        row[28],                # Player B Hard Win Ratio   28
+                                        row[7],                 # Player A Rank             7
+                                        row[8],                 # Player A Points           8
+                                        row[9],                 # Player A Age              9
+                                        row[10],                # Player A Right-Handed     10
+                                        row[11],                # Player A Left-Handed      11
+                                        row[12],                # Player A Win Streak       12
+                                        row[13],                # Player A Lose Streak      13
+                                        row[14],                # Player A Grass Win Ratio  14
+                                        row[15],                # Player A Clay Win Ratio   15
+                                        row[16],                # Player A Carpet Win Ratio 16
+                                        row[17]                # Player A Hard Win Ratio   17
+                                        ])
+                newrows_results.append("0")
+```
+
+
+
+4. Guardamos en un nuevo archivo CSV los datos del partido y los jugadores.
+```python
+with open("mydatabase_params.csv",'wt') as output_file:
+    output_file = csv.writer(output_file, lineterminator='\n')
+    output_file.writerow(['Match_Surface_Grass','Match_Surface_Clay','Match_Surface_Carpet','Match_Surface_Hard','Player_A_Rank','Player_A_Points','Player_A_Age','Player_A_RightHanded','Player_A_LeftHanded','Player_A_Win_Streak','Player_A_Lose_Streak','Player_A_Grass_Win_Ratio','Player_A_Clay_Win_Ratio','Player_A_Carpet_Win_Ratio','Player_A_Hard_Win_Ratio','Player_B_Rank','Player_B_Points','Player_B_Age','Player_B_RightHanded','Player_B_LeftHanded','Player_B_Win_Streak','Player_B_Lose_Streak','Player_B_Grass_Win_Ratio','Player_B_Clay_Win_Ratio','Player_B_Carpet_Win_Ratio','Player_B_Hard_Win_Ratio'])
+    output_file.writerows(newrows_parameters)
+```
+
+5. Guardamos en un nuevo archivo CSV resultados de los partidos.
+```python
+with open("mydatabase_results.csv",'wt') as output_file:
+    output_file = csv.writer(output_file, lineterminator='\n')
+    output_file.writerow(['Player_A_Wins'])
+    output_file.writerows(newrows_results)
+```
+
+De esta forma, hemos obtenido dos ficheros CSV:
+* [*_mydatabase_params.csv_*](https://github.com/AngelLM/TennisMatchPredictor/blob/master/Database/mydatabase_params.csv) contiene los datos de la superficie de juego y las estadísticas de cada jugador en el momento del partido.
+* [*_mydatabase_results.csv_*](https://github.com/AngelLM/TennisMatchPredictor/blob/master/Database/mydatabase_results.csv) contiene los resultados de los partidos. Expresado con "1" si gana el primer jugador (Player A) o "0" si gana el segundo jugador (Player B).
+
+En el paso anterior conseguimos un dataset con 176951 líneas correspondientes a los partidos disputados desde el año 1968 hasta principios del año 2020. En este paso, tras filtrar los partidos de los que no disponíamos toda la información, nos hemos quedado con un dataset con 101333 ejemplos de los cuales tenemos toda la información que estabamos buscando. ¡Nada mal!
