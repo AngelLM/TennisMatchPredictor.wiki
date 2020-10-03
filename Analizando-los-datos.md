@@ -168,100 +168,97 @@ def emptyItemInList(list):
     return False
 ```
 
-2. Abrimos la base de datos [creada anteriormente](https://github.com/AngelLM/TennisMatchPredictor/wiki/Analizando-los-datos#formateando-y-calculando-nuevos-par%C3%A1metros), leemos las líneas correspondientes a los datos de cada partido y creamos dos listas vacías donde guardaremos las líneas de las nuevas bases de datos. La lista _newrows_parameters_ almacenará los datos de los partidos y la lista _newrows_results_ almacenará únicamente los resultados de éstos.
+2. Creamos una función para obtener el ratio de victorias de la superficie sobre la que se jugará el partido. Esta función devolverá el valor "NoSurface" en el caso de que no se tengan datos sobre la superficie de juego.
+```python
+def ComputeSurfaceWinRatio(list, player):
+    if list[3] == "1":
+        if player==1:
+            return list[14]
+        else:
+            return list[25]
+    elif list[4] == "1":
+        if player==1:
+            return list[15]
+        else:
+            return list[26]
+    elif list[5] == "1":
+        if player==1:
+            return list[16]
+        else:
+            return list[27]
+    elif list[6] == "1":
+        if player==1:
+            return list[17]
+        else:
+            return list[28]
+    else:
+        return "NoSurface"
+```
+
+3. Abrimos la base de datos [creada anteriormente](https://github.com/AngelLM/TennisMatchPredictor/wiki/Analizando-los-datos#formateando-y-calculando-nuevos-par%C3%A1metros), leemos las líneas correspondientes a los datos de cada partido y creamos una lista vacía donde guardaremos las líneas de la nueva base de datos.
+
 ```python
 with open("mydatabase.csv",'rt') as input_file:
     reader = csv.reader(input_file)
     headers = next(reader, None)
 
-    newrows_parameters=[]
-    newrows_results=[]
+    newrows=[]
 ```
 
-3. Recorremos las líneas de la base de datos utilizando un bucle for. Comprobamos si tenemos toda la información sobre los jugadores. De ser así, generamos un número de manera aleatoria con la función _random.random()_ y si su valor es mayor de 0.5, guardamos en la lista los datos de tal forma que sea el jugador que aparece en primer lugar quien gane el partido. Si es menor o igual a 0.5, los guardamos alterando el orden de los datos de tal forma que sea el segundo jugador quien gane el partido. En este paso, nos ahorramos copiar la fecha del partido y los nombres de los jugadores.
+4. Recorremos las líneas de la base de datos utilizando un bucle for. Comprobamos si tenemos toda la información sobre los jugadores. De ser así, generamos un número de manera aleatoria con la función _random.random()_ y si su valor es mayor de 0.5, guardamos en la lista los datos de tal forma que sea el jugador que aparece en primer lugar quien gane el partido. Si es menor o igual a 0.5, los guardamos alterando el orden de los datos de tal forma que sea el segundo jugador quien gane el partido. En este paso, nos ahorramos copiar la fecha del partido y los nombres de los jugadores.
 ```python
-for row in reader:
+    for row in reader:
         if not emptyItemInList(row):
-            if random.random()>0.5:
-                newrows_parameters.append([row[3],              # Match Surface: Grass      3
-                                        row[4],                 # Match Surface: Clay       4
-                                        row[5],                 # Match Surface: Carpet     5
-                                        row[6],                 # Match Surface: Hard       6
-                                        row[7],                 # Player A Rank             7
-                                        row[8],                 # Player A Points           8
-                                        row[9],                 # Player A Age              9
-                                        row[10],                # Player A Right-Handed     10
-                                        row[11],                # Player A Left-Handed      11
-                                        row[12],                # Player A Win Streak       12
-                                        row[13],                # Player A Lose Streak      13
-                                        row[14],                # Player A Grass Win Ratio  14
-                                        row[15],                # Player A Clay Win Ratio   15
-                                        row[16],                # Player A Carpet Win Ratio 16
-                                        row[17],                # Player A Hard Win Ratio   17
-                                        row[18],                # Player B Rank             18
-                                        row[19],                # Player B Points           19
-                                        row[20],                # Player B Age              20
-                                        row[21],                # Player B Right-Handed     21
-                                        row[22],                # Player B Left-Handed      22
-                                        row[23],                # Player B Win Streak       23
-                                        row[24],                # Player B Lose Streak      24
-                                        row[25],                # Player B Grass Win Ratio  25
-                                        row[26],                # Player B Clay Win Ratio   26
-                                        row[27],                # Player B Carpet Win Ratio 27
-                                        row[28]                # Player B Hard Win Ratio   28
-                                        ])
-                newrows_results.append("1")
-            else:
-                newrows_parameters.append([row[3],              # Match Surface: Grass      3
-                                        row[4],                 # Match Surface: Clay       4
-                                        row[5],                 # Match Surface: Carpet     5
-                                        row[6],                 # Match Surface: Hard       6
-                                        row[18],                # Player B Rank             18
-                                        row[19],                # Player B Points           19
-                                        row[20],                # Player B Age              20
-                                        row[21],                # Player B Right-Handed     21
-                                        row[22],                # Player B Left-Handed      22
-                                        row[23],                # Player B Win Streak       23
-                                        row[24],                # Player B Lose Streak      24
-                                        row[25],                # Player B Grass Win Ratio  25
-                                        row[26],                # Player B Clay Win Ratio   26
-                                        row[27],                # Player B Carpet Win Ratio 27
-                                        row[28],                # Player B Hard Win Ratio   28
-                                        row[7],                 # Player A Rank             7
-                                        row[8],                 # Player A Points           8
-                                        row[9],                 # Player A Age              9
-                                        row[10],                # Player A Right-Handed     10
-                                        row[11],                # Player A Left-Handed      11
-                                        row[12],                # Player A Win Streak       12
-                                        row[13],                # Player A Lose Streak      13
-                                        row[14],                # Player A Grass Win Ratio  14
-                                        row[15],                # Player A Clay Win Ratio   15
-                                        row[16],                # Player A Carpet Win Ratio 16
-                                        row[17]                # Player A Hard Win Ratio   17
-                                        ])
-                newrows_results.append("0")
+            surfaceWinRatioA = ComputeSurfaceWinRatio(row,1)
+            surfaceWinRatioB = ComputeSurfaceWinRatio(row,2)
+            if surfaceWinRatioA!="NoSurface":
+                if random.random()>0.5:
+                    newrows.append([row[7],                 # Player A Rank             7
+                                    row[8],                 # Player A Points           8
+                                    row[9],                 # Player A Age              9
+                                    row[10],                # Player A Right-Handed     10
+                                    row[11],                # Player A Left-Handed      11
+                                    row[12],                # Player A Win Streak       12
+                                    row[13],                # Player A Lose Streak      13
+                                    surfaceWinRatioA,       # Player A Surface Win Ratio
+                                    row[18],                # Player B Rank             18
+                                    row[19],                # Player B Points           19
+                                    row[20],                # Player B Age              20
+                                    row[21],                # Player B Right-Handed     21
+                                    row[22],                # Player B Left-Handed      22
+                                    row[23],                # Player B Win Streak       23
+                                    row[24],                # Player B Lose Streak      24
+                                    surfaceWinRatioB,       # Player B Surface Win Ratio
+                                    1                       # Player A Wins
+                                    ])
+                    ganaA+=1
+                else:
+                    newrows.append([row[18],                # Player B Rank             18
+                                    row[19],                # Player B Points           19
+                                    row[20],                # Player B Age              20
+                                    row[21],                # Player B Right-Handed     21
+                                    row[22],                # Player B Left-Handed      22
+                                    row[23],                # Player B Win Streak       23
+                                    row[24],                # Player B Lose Streak      24
+                                    surfaceWinRatioB,       # Player B Surface Win Ratio
+                                    row[7],                 # Player A Rank             7
+                                    row[8],                 # Player A Points           8
+                                    row[9],                 # Player A Age              9
+                                    row[10],                # Player A Right-Handed     10
+                                    row[11],                # Player A Left-Handed      11
+                                    row[12],                # Player A Win Streak       12
+                                    row[13],                # Player A Lose Streak      13
+                                    surfaceWinRatioA,       # Player A Surface Win Ratio
+                                    0                       # Player A Looses
+                                    ])
 ```
 
-
-
-4. Guardamos en un nuevo archivo CSV los datos del partido y los jugadores.
+5. Guardamos en un nuevo archivo CSV los datos.
 ```python
-with open("mydatabase_params.csv",'wt') as output_file:
+with open("addapteddatabase.csv",'wt') as output_file:
     output_file = csv.writer(output_file, lineterminator='\n')
-    output_file.writerow(['Match_Surface_Grass','Match_Surface_Clay','Match_Surface_Carpet','Match_Surface_Hard','Player_A_Rank','Player_A_Points','Player_A_Age','Player_A_RightHanded','Player_A_LeftHanded','Player_A_Win_Streak','Player_A_Lose_Streak','Player_A_Grass_Win_Ratio','Player_A_Clay_Win_Ratio','Player_A_Carpet_Win_Ratio','Player_A_Hard_Win_Ratio','Player_B_Rank','Player_B_Points','Player_B_Age','Player_B_RightHanded','Player_B_LeftHanded','Player_B_Win_Streak','Player_B_Lose_Streak','Player_B_Grass_Win_Ratio','Player_B_Clay_Win_Ratio','Player_B_Carpet_Win_Ratio','Player_B_Hard_Win_Ratio'])
-    output_file.writerows(newrows_parameters)
+    output_file.writerow(['Player_A_Rank','Player_A_Points','Player_A_Age','Player_A_RightHanded','Player_A_LeftHanded','Player_A_Win_Streak','Player_A_Lose_Streak','Player_A_Surface_Win_Ratio','Player_B_Rank','Player_B_Points','Player_B_Age','Player_B_RightHanded','Player_B_LeftHanded','Player_B_Win_Streak','Player_B_Lose_Streak','Player_B_Surface_Win_Ratio', 'Player_A_Wins'])
+    output_file.writerows(newrows)
 ```
 
-5. Guardamos en un nuevo archivo CSV resultados de los partidos.
-```python
-with open("mydatabase_results.csv",'wt') as output_file:
-    output_file = csv.writer(output_file, lineterminator='\n')
-    output_file.writerow(['Player_A_Wins'])
-    output_file.writerows(newrows_results)
-```
-
-De esta forma, hemos obtenido dos ficheros CSV:
-* [*_mydatabase_params.csv_*](https://github.com/AngelLM/TennisMatchPredictor/blob/master/Database/mydatabase_params.csv) contiene los datos de la superficie de juego y las estadísticas de cada jugador en el momento del partido.
-* [*_mydatabase_results.csv_*](https://github.com/AngelLM/TennisMatchPredictor/blob/master/Database/mydatabase_results.csv) contiene los resultados de los partidos. Expresado con "1" si gana el primer jugador (Player A) o "0" si gana el segundo jugador (Player B).
-
-En el paso anterior conseguimos un dataset con 176951 líneas correspondientes a los partidos disputados desde el año 1968 hasta principios del año 2020. En este paso, tras filtrar los partidos de los que no disponíamos toda la información, nos hemos quedado con un dataset con 101333 ejemplos de los cuales tenemos toda la información que estabamos buscando. ¡Nada mal!
+En el paso anterior conseguimos un dataset con 176951 líneas correspondientes a los partidos disputados desde el año 1968 hasta principios del año 2020. En este paso, tras filtrar los partidos de los que no disponíamos toda la información, nos hemos quedado con un dataset con 101070 ejemplos de los cuales tenemos toda la información que estabamos buscando. ¡Nada mal!
