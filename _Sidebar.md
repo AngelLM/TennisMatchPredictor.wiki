@@ -6,7 +6,7 @@
 ### Paso a paso
 * [Recopilando los datos](https://github.com/AngelLM/TennisMatchPredictor/wiki/Recopilando-los-datos)
 * [Analizando los datos](https://github.com/AngelLM/TennisMatchPredictor/wiki/Analizando-los-datos)
-* Escogiendo el algoritmo de aprendizaje
+* [Escogiendo el algoritmo de aprendizaje](https://github.com/AngelLM/TennisMatchPredictor/wiki/Escogiendo-el-algoritmo-de-aprendizaje)
 * Entrenando el modelo
 * Probando el modelo
 * Análisis de resultados
