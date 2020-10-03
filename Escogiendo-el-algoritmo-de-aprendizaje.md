@@ -3,7 +3,7 @@
 2. [Algoritmos de clasificación supervisada](#algoritmos-de-clasificación-supervisada)
 3. [Algoritmo de aprendizaje escogido](#algoritmo-de-aprendizaje-escogido)
 
-## Información sobre el dataset]()
+## Información sobre el dataset
 Las características de nuestro set de datos, que hemos ido creando en los pasos [Recopilando los datos](https://github.com/AngelLM/TennisMatchPredictor/wiki/Recopilando-los-datos) y [Analizando los datos](https://github.com/AngelLM/TennisMatchPredictor/wiki/Analizando-los-datos), son las siguientes:
 * _**Nº de ejemplos totales (m)**_: 101070
 * _**Propiedades o features (x)**_: 16
