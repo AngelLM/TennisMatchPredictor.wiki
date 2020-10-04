@@ -7,4 +7,4 @@
 * [Recopilando los datos](https://github.com/AngelLM/TennisMatchPredictor/wiki/Recopilando-los-datos)
 * [Analizando los datos](https://github.com/AngelLM/TennisMatchPredictor/wiki/Analizando-los-datos)
 * [Escogiendo el algoritmo de aprendizaje](https://github.com/AngelLM/TennisMatchPredictor/wiki/Escogiendo-el-algoritmo-de-aprendizaje)
-* [Entrenando el modelo - Regresión Logística Regularizada]()
+* [Entrenando el modelo - Regresión Logística Regularizada](https://github.com/AngelLM/TennisMatchPredictor/wiki/Entrenando-el-modelo---Regresi%C3%B3n-Log%C3%ADstica-Regularizada)
