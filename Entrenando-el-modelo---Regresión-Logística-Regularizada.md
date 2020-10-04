@@ -2,7 +2,7 @@
 
 1. [Introducción](#introducción)
 1. [Entrenando el modelo](#entrenando-el-modelo)
-   1. [Regresión Logística Regularizada Estándar](regresión-logística-regularizada-estándar)
+   1. [Regresión Logística Regularizada Estándar](#regresión-logística-regularizada-estándar)
 
 ##Introducción
 La Regresión Logística busca encontrar los mejores valores de los parámetros del sistema (θ) para obtener una función hθ(x) que se ajuste al modelo.
