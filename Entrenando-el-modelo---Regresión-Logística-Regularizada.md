@@ -1,5 +1,10 @@
 # Entrenando el modelo - Regresión Logística Regularizada
+1. [Introducción](#introducción)
+1. [Regresión Logística Regularizada Estándar](#regresión-logística-regularizada-estándar)
+   1. [Regresión Logística Regularizada Estándar: Entrenamiento](#regresión-logística-regularizada-estándar-entrenamiento)
+   1. [Regresión Logística Regularizada Estándar: Análisis de resultados](#regresión-logística-regularizada-estándar-análisis-de-resultados)
 
+## Introducción
 La Regresión Logística busca encontrar los mejores valores de los parámetros del sistema (θ) para obtener una función hθ(x) que se ajuste al modelo.
 
 Dicho de otra manera, busca encontrar los valores de θ que hacen que la función hθ(x)=θ₀+θ₁x₁+θ₂x₂+...+θₙxₙ sea capaz de predecir, con la mayor precisión posible, el resultado del partido.
@@ -16,10 +21,6 @@ X representa el vector de las features donde:
 Por lo tanto, los parámetros θ no son más que los pesos que tienen cada una de las features a la hora de predecir el resultado de un partido. Una vez que entrenemos el modelo y obtengamos los valores para θ, podremos utilizarlos para predecir el resultado de cualquier partido del cual tengamos los valores de las features (X).
 
 Para el entrenamiento del modelo utilizaré [Octave](https://www.gnu.org/software/octave/), un programa/lenguaje de programación para realizar cálculos numéricos.
-
-1. [Regresión Logística Regularizada Estándar](#regresión-logística-regularizada-estándar)
-   i. [Regresión Logística Regularizada Estándar: Entrenamiento]()
-   ii. [Regresión Logística Regularizada Estándar: Análisis de resultados]()
 
 
 ## Regresión Logística Regularizada Estándar
